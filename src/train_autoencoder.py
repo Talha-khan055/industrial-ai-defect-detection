@@ -3,6 +3,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 
+from src.config import MODELS_DIR
 from src.data_module import create_dataloader
 from src.model import ConvAutoencoder
 
@@ -13,7 +14,7 @@ def train_autoencoder(
     batch_size=8,
     learning_rate=0.001,
 ):
-    """Train an autoencoder using only normal MVTec images."""
+    """Train and save an autoencoder using normal MVTec images."""
 
     device = torch.device(
         "cuda" if torch.cuda.is_available() else "cpu"
@@ -61,7 +62,25 @@ def train_autoencoder(
             f"Reconstruction Loss: {epoch_loss:.6f}"
         )
 
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+    checkpoint_path = (
+        MODELS_DIR / f"{category}_autoencoder.pth"
+    )
+
+    torch.save(
+        {
+            "category": category,
+            "model_state_dict": model.state_dict(),
+            "epochs": epochs,
+            "batch_size": batch_size,
+            "learning_rate": learning_rate,
+        },
+        checkpoint_path,
+    )
+
     print("Autoencoder training completed!")
+    print(f"Model checkpoint saved: {checkpoint_path}")
 
     return model
 
